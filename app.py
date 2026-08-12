@@ -57,7 +57,7 @@ def summarize_dialogue(dialogue : str) -> str:
         input_ids=inputs["input_ids"],
         attention_mask=inputs["attention_mask"],
         max_length=150,
-        num_beams=4,
+        num_beams=2,
         early_stopping=True
     )
     
