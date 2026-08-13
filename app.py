@@ -26,6 +26,7 @@ else:
     device = torch.device("cpu")
 
 model.to(device)
+model.eval()
 
 templates = Jinja2Templates(directory="templates")
 
@@ -39,32 +40,35 @@ def clean_data(text):
     text = text.strip().lower()
     return text
 
-def summarize_dialogue(dialogue : str) -> str:
-    dialogue = clean_data(dialogue) # clean
+def summarize_dialogue(dialogue: str) -> str:
+    dialogue = clean_data(dialogue)
 
     # tokenize
     inputs = tokenizer(
         dialogue,
         padding="max_length",
-        max_length=512,
+        max_length=256,
         truncation=True,
         return_tensors="pt"
     ).to(device)
 
     # generate the summary => token ids
-    model.to(device)
-    targets = model.generate(
-        input_ids=inputs["input_ids"],
-        attention_mask=inputs["attention_mask"],
-        max_length=150,
-        num_beams=2,
-        early_stopping=True
-    )
-    
-    # decoded our output
-    summary = tokenizer.decode(targets[0], skip_special_tokens=True) # EOS, SEP
-    return summary
+    with torch.no_grad():
+        targets = model.generate(
+            input_ids=inputs["input_ids"],
+            attention_mask=inputs["attention_mask"],
+            max_length=150,
+            num_beams=2,
+            early_stopping=True
+        )
 
+    # decoded our output
+    summary = tokenizer.decode(
+        targets[0],
+        skip_special_tokens=True
+    )
+
+    return summary
 
 # API endpoints
 @app.post("/summarize/")
