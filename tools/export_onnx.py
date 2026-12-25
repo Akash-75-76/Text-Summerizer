@@ -89,5 +89,6 @@ torch.onnx.export(dec, (words[:, :1], mask, cross, past), out / "d.onnx", input_
                   dynamic_axes={"ids": {0: "batch"}, "mask": one, "cross": {2: "batch", 4: "length"}, "past": {2: "batch", 4: "done"}, "logits": {0: "batch"}, "now": {2: "batch", 4: "done1"}},
                   opset_version=17, dynamo=False)
 for a, b in (("e", "encoder"), ("d", "decoder")):
-    quantize_dynamic(out / f"{a}.onnx", out / f"{b}.onnx", weight_type=QuantType.QInt8, per_channel=True, op_types_to_quantize=["MatMul", "Gather"])
+    # reduce_range: without it, sums overflow on servers whose processor has no VNNI, and the summary turns into nonsense.
+    quantize_dynamic(out / f"{a}.onnx", out / f"{b}.onnx", weight_type=QuantType.QInt8, per_channel=True, reduce_range=True, op_types_to_quantize=["MatMul", "Gather"])
     print(b, round((out / f"{a}.onnx").stat().st_size / 1e6), "MB to", round((out / f"{b}.onnx").stat().st_size / 1e6), "MB")

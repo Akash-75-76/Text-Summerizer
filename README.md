@@ -15,7 +15,7 @@ fine-tuned on everyday conversations.
 |---|---|---|---|
 | T5-small before training | 26.1 | 6.7 | 19.4 |
 | Fine-tuned | 43.2 | 18.1 | 34.5 |
-| Fine-tuned, 8-bit (this app) | 42.6 | 17.3 | 33.8 |
+| Fine-tuned, 8-bit (this app) | 42.1 | 17.3 | 33.9 |
 
 ROUGE counts how many words and phrases match a summary written by a person. Higher is better.
 Run the test yourself with `python tools/evaluate.py samsum-test.csv 200`.
