@@ -1,92 +1,36 @@
-from fastapi import FastAPI, Request
-from pydantic import BaseModel
-from transformers import T5ForConditionalGeneration, T5Tokenizer
-import torch
-import re
-from fastapi.templating import Jinja2Templates
+import os
+from pathlib import Path
+from typing import Literal
+
+from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
-app = FastAPI(
-    title="Text Summarizer App",
-    description="Text Summarization using T5",
-    version="1.0"
-)
+from summarizer.model import summarize
 
-model = T5ForConditionalGeneration.from_pretrained(
-    "akashdeshmukh75/text-summarizer-t5"
-)
+HERE = Path(__file__).resolve().parent
+PAGE = (HERE / "pages" / "index.html").read_text(encoding="utf-8")
 
-tokenizer = T5Tokenizer.from_pretrained(
-    "akashdeshmukh75/text-summarizer-t5"
-)
-
-# device
-if torch.backends.mps.is_available():
-    device = torch.device("mps")
-elif torch.cuda.is_available():
-    device = torch.device("cuda")
-else:
-    device = torch.device("cpu")
-
-model.to(device)
-
-templates = Jinja2Templates(directory="templates")
+app = FastAPI(title="ChatBrief", description="Short summaries from a T5 model fine-tuned on chat conversations.", version="2.0")
 
 
 class DialogueInput(BaseModel):
-    dialogue: str
+    dialogue: str = Field(min_length=1, max_length=12_000, description="A conversation or any text in English")
+    length: Literal["short", "normal"] = "normal"
 
 
-def clean_data(text):
-    text = re.sub(r"\r\n", " ", text)  # lines
-    text = re.sub(r"\s+", " ", text)  # spaces
-    text = re.sub(r"<.*?>", " ", text)  # html tags <p> <h1>
-    text = text.strip().lower()
-    return text
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def home():
+    return PAGE
 
 
-def summarize_dialogue(dialogue: str) -> str:
-    dialogue = clean_data(dialogue)
-
-    # tokenize
-    inputs = tokenizer(
-        dialogue,
-        padding="max_length",
-        max_length=512,
-        truncation=True,
-        return_tensors="pt"
-    ).to(device)
-
-    # generate the summary => token ids
-    model.to(device)
-    targets = model.generate(
-        input_ids=inputs["input_ids"],
-        attention_mask=inputs["attention_mask"],
-        max_length=150,
-        num_beams=4,
-        early_stopping=True
-    )
-
-    # decoded our output
-    summary = tokenizer.decode(
-        targets[0],
-        skip_special_tokens=True
-    )
-
-    return summary
-
-
-# API endpoints
 @app.post("/summarize/")
-async def summarize(dialogue_input: DialogueInput):
-    summary = summarize_dialogue(dialogue_input.dialogue)
-    return {"summary": summary}
+def make_summary(body: DialogueInput):
+    """Nothing is saved. Long text is read in parts."""
+    return summarize(body.dialogue, body.length)
 
 
-@app.get("/", response_class=HTMLResponse)
-async def home(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html"
-    )
+# On Vercel the files in public/ are served by its CDN.
+if not os.environ.get("VERCEL"):
+    app.mount("/", StaticFiles(directory=HERE / "public"), name="public")

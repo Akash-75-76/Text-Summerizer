@@ -2,7 +2,8 @@ __pycache__/
 *.pyc
 .venv/
 venv/
-.env
+.env*
 .ipynb_checkpoints/
-
+.pytest_cache/
+.vercel/
 saved_summary_model/

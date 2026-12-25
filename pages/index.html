@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatBrief: the short version of a long chat</title>
+<meta name="description" content="Paste a long chat or any English text and get a short summary from a T5 model fine-tuned on conversations.">
+<meta name="theme-color" content="#0f5c4d">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <p class="brand">ChatBrief</p>
+  <a href="https://github.com/Akash-75-76/Text-Summerizer">Code on GitHub</a>
+</header>
+<main>
+  <h1>Paste the long chat, get the short version</h1>
+  <div class="desk">
+    <form id="form">
+      <label for="text">Chat or text in English</label>
+      <textarea id="text" maxlength="12000" rows="12" placeholder="Riya: The client wants the payment page live by Friday&#10;Kabir: Friday is tight. The refund flow still fails in testing"></textarea>
+      <div id="chat" hidden></div>
+      <p class="under"><span id="count">0 words</span> <button type="button" class="link" id="edit" hidden>Edit text</button></p>
+      <fieldset>
+        <legend>Length</legend>
+        <label><input type="radio" name="length" value="normal" checked> Normal</label>
+        <label><input type="radio" name="length" value="short"> Short</label>
+      </fieldset>
+      <div class="send">
+        <button class="main" type="submit">Summarize</button>
+        <span>or try <button type="button" class="link" data-try="0">a work chat</button> <button type="button" class="link" data-try="1">a weekend plan</button> <button type="button" class="link" data-try="2">an article</button></span>
+      </div>
+      <p id="status" role="status"></p>
+    </form>
+    <section class="note" aria-live="polite" aria-label="Summary">
+      <p id="summary" class="empty">Your summary will be written here.</p>
+      <div id="after" hidden>
+        <p id="saved"></p>
+        <button type="button" id="copy">Copy summary</button>
+      </div>
+    </section>
+  </div>
+  <section class="about">
+    <h2>About the model</h2>
+    <p>I fine-tuned Google's T5-small on 4,000 everyday conversations from the SAMSum dataset, for six rounds on my own laptop. It works best on chats between two or three people.</p>
+    <p>It is a small model. It can mix up who said what or leave something out, so read the original before you act on a summary. Your text is not saved.</p>
+  </section>
+</main>
+<footer>Built by <a href="https://akash-deshmukh.vercel.app">Akash Deshmukh</a></footer>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

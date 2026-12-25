@@ -1,7 +1,5 @@
-fastapi
-uvicorn
-torch
-transformers
-sentencepiece
-jinja2
-numpy==1.26.4
+fastapi>=0.115
+uvicorn>=0.30
+onnxruntime>=1.20
+tokenizers>=0.20,<1
+numpy>=2.0
