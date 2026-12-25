@@ -1,5 +1,7 @@
 # ChatBrief
 
+**Live:** https://chatbrief-two.vercel.app
+
 Paste a long chat or any English text and get the short version. The summaries come from a T5 model that I
 fine-tuned on everyday conversations.
 
