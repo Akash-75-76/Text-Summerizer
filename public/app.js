@@ -1,18 +1,10 @@
 const $ = (id) => document.getElementById(id);
 const TRY = [
-  `Riya: The client wants the payment page live by Friday
-Kabir: Friday is tight. The refund flow still fails in testing
-Riya: Can we ship without refunds first?
-Kabir: Yes, if support handles refunds by hand for a week
-Riya: Okay. I'll tell the client refunds come next Wednesday
-Kabir: Then I'll finish the card tests tonight and deploy on Thursday evening
-Riya: Great, ping me once it's up`,
-  `Neha: Are we still going to Lonavala this weekend?
-Arjun: Yes! I booked two rooms for Saturday night
-Neha: Nice. Should we take the train or your car?
-Arjun: My car is at the garage, so let's take the train
-Neha: Okay. I'll buy the tickets today
-Arjun: Perfect. I'll bring the speaker`,
+  `Neha: Are you coming to Priya's birthday party on Saturday?
+Arjun: Yes! What time does it start?
+Neha: At 7. Everyone is bringing something to eat
+Arjun: I'll bring a cake
+Neha: Perfect, I'll bring samosas`,
   `Sleep is when the brain sorts what you learned during the day. Researchers who study memory have found that people who sleep after learning remember more the next morning than people who stay awake. A short nap of twenty minutes can also help you feel alert. Phones make it harder to fall asleep, because the bright screen tells the body that it is still daytime. Doctors suggest keeping the same bedtime every day and leaving the phone outside the bedroom.`,
 ];
 const TURN = /^\s*([A-Z][\w .'-]{0,24}):\s+(.+)$/;
